@@ -14,7 +14,7 @@ RUN python -m pytest -q -p no:cacheprovider
 
 FROM base AS release
 # The running app never installs packages, so pip is removed.
-RUN pip uninstall -y pip && useradd --system --uid 10001 app
+RUN pip uninstall -y pip && useradd --no-create-home --uid 10001 app
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
 USER app
