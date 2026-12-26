@@ -1,0 +1,34 @@
+# The whole Jenkins setup as code: no clicking, and a rebuild gives the same.
+jenkins:
+  systemMessage: "Local demo. Everything here is created from jenkins/casc.yaml."
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+jobs:
+  - script: |
+      pipelineJob('cicd-demo') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///project') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        properties {
+          pipelineTriggers {
+            triggers { pollSCM { scmpoll_spec('* * * * *') } }
+          }
+        }
+      }

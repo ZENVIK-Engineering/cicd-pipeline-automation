@@ -1,0 +1,26 @@
+# Local Jenkins. Start: docker compose up -d --build. Then open http://localhost:8085
+name: cicd-demo-jenkins
+
+services:
+  jenkins:
+    build: jenkins
+    ports:
+      - "127.0.0.1:8085:8080" # this computer only
+    environment:
+      CASC_JENKINS_CONFIG: /usr/share/jenkins/casc.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?copy .env.example to .env and choose a password}
+      JAVA_OPTS: >-
+        -Xmx384m
+        -Djenkins.install.runSetupWizard=false
+        -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+    volumes:
+      - .:/project:ro
+      - jenkins-home:/var/jenkins_home
+      # Lets Jenkins build and run containers. It also gives Jenkins full
+      # control of Docker on this computer, so never do this on a shared server.
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add: ["0"]
+    mem_limit: 900m
+
+volumes:
+  jenkins-home:
